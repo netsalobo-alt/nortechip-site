@@ -1,0 +1,34 @@
+# Stack do Portainer (Docker Swarm + Traefik) – Página do NorteChip 5G
+# Mesmo padrão das stacks M2, ChatAnalytics e Descomplica: rede Mosqueironet,
+# entrypoint websecure, certresolver letsencryptresolver. Não publica portas.
+#
+# Antes de subir: no Cloudflare, registro A "chip" -> 135.181.88.165, proxy DESLIGADO (nuvem cinza).
+# Variável opcional (Portainer → Stacks → "Environment variables"):
+#   DOMINIO   padrão chip.nortetelecom.net.br
+services:
+  nortechip:
+    image: ghcr.io/netsalobo-alt/nortechip-site:latest
+    networks:
+      - Mosqueironet
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.nortechip.rule=Host(`${DOMINIO:-chip.nortetelecom.net.br}`)
+        - traefik.http.routers.nortechip.entrypoints=websecure
+        - traefik.http.routers.nortechip.tls=true
+        - traefik.http.routers.nortechip.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.nortechip.service=nortechip
+        - traefik.http.services.nortechip.loadbalancer.server.port=80
+        - traefik.swarm.network=Mosqueironet
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  Mosqueironet:
+    external: true
