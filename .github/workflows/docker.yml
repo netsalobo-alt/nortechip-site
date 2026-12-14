@@ -36,7 +36,7 @@ jobs:
           docker run -d --name teste -p 8080:80 nortechip:teste
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/saude && break; sleep 1; done
           curl -fs http://127.0.0.1:8080/ | grep -q "NorteChip 5G"
-          for f in style.css img/foto-abertura.jpg img/logo-norte-negativa.svg img/whatsapp.svg img/youtube.png img/favicon.png; do
+          for f in style.css img/foto-abertura.jpg img/logo-norte-negativa.svg img/whatsapp.svg img/youtube.png img/favicon.png img/mapa-cobertura.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f" || { echo "faltou $f"; exit 1; }
           done
       - id: meta
